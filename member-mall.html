@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boonie Bears · 会员商城</title>
+<style>
+  /* ============ 全局（与首页同源） ============ */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #F7F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1B26;
+    --sub: #8A8B9A;
+    --line: rgba(27,27,38,.07);
+    --primary: #6A63C4;
+    --primary-deep: #4C4699;
+    --primary-soft: #E5E3F7;
+    --blue: #4C86C6;
+    --blue-soft: #DCE8F6;
+    --gold: #E3C77E;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(27,27,38,.06);
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(1200px 800px at 20% 0%, #EFEFFB 0%, transparent 60%),
+      radial-gradient(1000px 700px at 90% 100%, #E6EDF9 0%, transparent 55%),
+      #F2F1F7;
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 16px; color: var(--ink);
+  }
+
+  /* ============ 手机外框 ============ */
+  .phone {
+    width: 390px; height: 844px; max-height: calc(100vh - 80px);
+    background: var(--bg);
+    border-radius: 48px;
+    border: 10px solid #FDFDFE;
+    box-shadow: 0 24px 48px rgba(27,27,38,.16), 0 0 0 1px rgba(27,27,38,.08);
+    overflow-y: auto; overflow-x: hidden;
+    position: relative;
+    scrollbar-width: none;
+    display: flex; flex-direction: column;
+  }
+  .phone::-webkit-scrollbar { display: none; }
+
+  /* ============ 状态栏 + 顶栏 ============ */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247,247,252,.86);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .statusbar {
+    height: 34px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 26px 4px; font-size: 13px; font-weight: 600;
+  }
+  .statusbar .icons { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+  .appbar {
+    height: 52px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+  }
+  .appbar .title { font-size: 17px; font-weight: 700; letter-spacing: .3px; }
+  .icon-btn {
+    display: grid; place-items: center;
+    background: transparent; border: 0; cursor: pointer; color: var(--ink);
+    text-decoration: none; flex-shrink: 0;
+  }
+
+  .page { padding: 14px 16px 30px; }
+
+  /* ============ 会员信息卡 ============ */
+  .mcard {
+    display: flex; align-items: center; gap: 12px;
+    background:
+      radial-gradient(140px 120px at 90% 0%, rgba(255,255,255,.28), transparent 70%),
+      linear-gradient(120deg, #4C4699 0%, #6E67C4 55%, #918AD6 100%);
+    color: #fff; border: 0; border-radius: 20px;
+    padding: 15px 16px; box-shadow: 0 10px 24px rgba(76,70,153,.15);
+    position: relative; overflow: hidden;
+  }
+  .mcard::after {
+    content: ""; position: absolute; right: -34px; bottom: -46px;
+    width: 150px; height: 150px; border-radius: 50%;
+    background: rgba(255,255,255,.09);
+  }
+  .m-ava {
+    width: 50px; height: 50px; border-radius: 50%; object-fit: cover;
+    border: 2.5px solid rgba(255,255,255,.9);
+    background: var(--primary-soft); flex-shrink: 0; position: relative;
+  }
+  .m-info { min-width: 0; position: relative; }
+  .m-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; color: #fff; }
+  .vip-badge {
+    font-size: 9px; font-weight: 800; letter-spacing: .6px;
+    background: linear-gradient(120deg, #F8E9BC, #E3C77E);
+    color: #4F3E12; padding: 2.5px 7px; border-radius: 5px;
+  }
+  .m-id { font-size: 10.5px; color: rgba(255,255,255,.72); margin-top: 4px; letter-spacing: .4px; }
+  .m-pts { margin-left: auto; text-align: right; flex-shrink: 0; position: relative; }
+  .pts-num {
+    display: flex; align-items: center; justify-content: flex-end; gap: 5px;
+    font-size: 20px; font-weight: 800; color: #fff; letter-spacing: .3px;
+  }
+  .pts-num svg { width: 18px; height: 18px; color: rgba(255,255,255,.85); }
+  .pts-link {
+    background: none; border: 0; cursor: pointer; padding: 0;
+    font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,.85); margin-top: 3px;
+  }
+
+  /* ============ 区块标题 ============ */
+  .sec { margin-top: 26px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .sec-head h2 { font-size: 17px; font-weight: 700; letter-spacing: .3px; }
+  .sec-more { font-size: 11.5px; color: var(--sub); text-decoration: none; cursor: pointer; }
+
+  /* ============ 三列商品卡 ============ */
+  .tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tri.scroll {
+    display: flex; overflow-x: auto; gap: 10px;
+    scrollbar-width: none; scroll-snap-type: x mandatory;
+    padding-bottom: 2px;
+  }
+  .tri.scroll::-webkit-scrollbar { display: none; }
+  .tri.scroll .gcard { flex: 0 0 148px; scroll-snap-align: start; }
+  .gcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; cursor: pointer; box-shadow: 0 4px 14px rgba(27,27,38,.04);
+  }
+  .gcard .pic { aspect-ratio: 1/1; overflow: hidden; background: var(--primary-soft); }
+  .gcard .pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
+  .gcard:active .pic img { transform: scale(1.05); }
+  .gname {
+    font-size: 12px; font-weight: 600; padding: 8px 8px 0; letter-spacing: .1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .gprice { font-size: 11px; font-weight: 700; color: var(--primary); padding: 4px 9px 10px; }
+  .gnote { font-size: 10px; color: var(--sub); padding: 3px 9px 10px; }
+
+  /* ============ 通栏渐变按钮 ============ */
+  .cta {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    width: 100%; margin-top: 20px; border: 0; cursor: pointer;
+    background:
+      radial-gradient(140px 120px at 90% 0%, rgba(255,255,255,.28), transparent 70%),
+      linear-gradient(120deg, #4C4699 0%, #6E67C4 55%, #918AD6 100%);
+    color: #fff; font-size: 13.5px; font-weight: 600; letter-spacing: .4px;
+    padding: 14px; border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(76,70,153,.18); transition: .2s;
+  }
+  .cta:active { transform: scale(.985); }
+  .cta svg { width: 16px; height: 16px; }
+
+  /* ============ 积分抽奖：整张白卡 ============ */
+  .lottery-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 12px; box-shadow: var(--shadow);
+  }
+  .lottery-card .tri { gap: 8px; }
+  .lottery-card .gcard { background: transparent; border: 0; box-shadow: none; }
+  .lottery-card .gcard .pic { border-radius: 14px; }
+  .lottery-card .gname { padding: 9px 4px 0; }
+  .lottery-card .gnote { padding: 3px 4px 2px; }
+
+  /* 卡片内的小号胶囊按钮 */
+  .cta-sm {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: fit-content; margin: 16px auto 8px; border: 0; cursor: pointer;
+    background:
+      radial-gradient(140px 120px at 90% 0%, rgba(255,255,255,.28), transparent 70%),
+      linear-gradient(120deg, #4C4699 0%, #6E67C4 55%, #918AD6 100%);
+    color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: .4px;
+    padding: 10px 36px; border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(76,70,153,.2); transition: .2s;
+  }
+  .cta-sm:active { transform: scale(.97); }
+  .cta-sm svg { width: 15px; height: 15px; }
+
+  /* ============ 积分抵扣：胶囊 Tab ============ */
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tab {
+    border: 1px solid var(--line); background: var(--card); cursor: pointer;
+    font-size: 12px; font-weight: 600; color: #5E5F70;
+    padding: 7px 13px; border-radius: 999px; white-space: nowrap; transition: .22s;
+  }
+  .tab.on { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 3px 8px rgba(106,99,196,.18); }
+
+  /* ============ 双列大卡 ============ */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; cursor: pointer; box-shadow: 0 4px 14px rgba(27,27,38,.04);
+  }
+  .dcard .pic { aspect-ratio: 1/1; overflow: hidden; background: var(--primary-soft); }
+  .dcard .pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
+  .dcard:active .pic img { transform: scale(1.04); }
+  .dname { font-size: 12.5px; font-weight: 600; padding: 8px 12px 0; letter-spacing: .1px; }
+  .dprice { font-size: 11.5px; font-weight: 700; color: var(--primary); padding: 5px 12px 12px; }
+
+  @media (max-width: 440px) {
+    body { padding: 0; }
+    .phone { width: 100%; height: 100vh; max-height: none; border: 0; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone" id="screen">
+
+  <!-- 状态栏 + 顶栏 -->
+  <div class="topbar">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.8" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="5" rx="1" fill="currentColor" opacity=".4"/></svg>
+      </span>
+    </div>
+    <div class="appbar">
+      <a class="icon-btn" href="index.html" aria-label="返回">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <span class="title">会员商城</span>
+      <button class="icon-btn" aria-label="搜索">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- 会员信息 -->
+    <section class="mcard">
+      <img class="m-ava" src="assets/mall/avatar.png" alt="头像">
+      <div class="m-info">
+        <div class="m-name">最爱熊出没 <span class="vip-badge">VIP7</span></div>
+        <div class="m-id">FansID 899001</div>
+      </div>
+      <div class="m-pts">
+        <div class="pts-num">
+          <svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6c0 1.7-3.1 3-7 3S5 7.7 5 6z"/><path d="M5 12v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4c0 1.7-3.1 3-7 3s-7-1.3-7-3z"/></svg>
+          19,990
+        </div>
+        <button class="pts-link">积分明细 ›</button>
+      </div>
+    </section>
+
+    <!-- 会员甄选 -->
+    <section class="sec">
+      <div class="sec-head">
+        <h2>会员甄选</h2>
+        <a class="sec-more">查看更多 ›</a>
+      </div>
+      <div class="tri scroll">
+        <div class="gcard">
+          <div class="pic"><img src="assets/mall/IMG_3668.jpg" alt="熊出没设定集"></div>
+          <div class="gname">熊出没设定集</div>
+          <div class="gprice">688积分+190元</div>
+        </div>
+        <div class="gcard">
+          <div class="pic"><img src="assets/mall/IMG_3670.jpg" alt="熊熊可爱卡套"></div>
+          <div class="gname">熊熊可爱卡套</div>
+          <div class="gprice">688积分+190元</div>
+        </div>
+        <div class="gcard">
+          <div class="pic"><img src="assets/mall/IMG_3673.jpg" alt="动物帆布包"></div>
+          <div class="gname">动物帆布包</div>
+          <div class="gprice">688积分+190元</div>
+        </div>
+      </div>
+      <button class="cta">立即获取更多积分 ›</button>
+    </section>
+
+    <!-- 社区限定 -->
+    <section class="sec">
+      <div class="sec-head">
+        <h2>社区限定</h2>
+        <a class="sec-more">全部 ›</a>
+      </div>
+      <div class="tri scroll">
+        <div class="gcard">
+          <div class="pic"><img src="assets/mall/IMG_3669.jpg" alt="动物帆布包"></div>
+          <div class="gname">动物帆布包</div>
+          <div class="gprice">¥42.8</div>
+        </div>
+        <div class="gcard">
+          <div class="pic"><img src="assets/mall/IMG_3671.jpg" alt="熊出没可爱盲盒"></div>
+          <div class="gname">熊出没可爱盲盒</div>
+          <div class="gprice">¥75.6</div>
+        </div>
+        <div class="gcard">
+          <div class="pic"><img src="assets/mall/IMG_3672.jpg" alt="周年限定毛巾"></div>
+          <div class="gname">周年限定毛巾</div>
+          <div class="gprice">¥49.9</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 积分抽奖 -->
+    <section class="sec">
+      <div class="sec-head">
+        <h2>积分抽奖</h2>
+        <a class="sec-more">活动规则 ›</a>
+      </div>
+      <div class="lottery-card">
+        <div class="tri">
+          <div class="gcard">
+            <div class="pic"><img src="assets/mall/IMG_3672.jpg" alt="会员礼盒"></div>
+            <div class="gname">会员礼盒</div>
+            <div class="gnote">每日限量</div>
+          </div>
+          <div class="gcard">
+            <div class="pic"><img src="assets/mall/IMG_3669.jpg" alt="限定帆布包"></div>
+            <div class="gname">限定帆布包</div>
+            <div class="gnote">100 积分</div>
+          </div>
+          <div class="gcard">
+            <div class="pic"><img src="assets/mall/IMG_3670.jpg" alt="限定公仔"></div>
+            <div class="gname">限定公仔</div>
+            <div class="gnote">隐藏款</div>
+          </div>
+        </div>
+        <button class="cta-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8S9.5 3 7 4.5 8 8 12 8s5-3.5 2.5-3.5S12 8 12 8z"/></svg>
+          100积分抽一次
+        </button>
+      </div>
+    </section>
+
+    <!-- 积分抵扣 -->
+    <section class="sec">
+      <div class="sec-head">
+        <h2>积分抵扣</h2>
+        <a class="sec-more">可叠加会员价 ›</a>
+      </div>
+      <div class="tabs" id="mallTabs">
+        <button class="tab on">为你推荐</button>
+        <button class="tab">500积分</button>
+        <button class="tab">500-1000积分</button>
+      </div>
+      <div class="duo">
+        <div class="dcard">
+          <div class="pic"><img src="assets/mall/IMG_3673.jpg" alt="会员臻选礼盒"></div>
+          <div class="dname">会员臻选礼盒</div>
+          <div class="dprice">688积分+190元</div>
+        </div>
+        <div class="dcard">
+          <div class="pic"><img src="assets/mall/IMG_3668.jpg" alt="熊出没设定集"></div>
+          <div class="dname">熊出没设定集</div>
+          <div class="dprice">500积分+89元</div>
+        </div>
+        <div class="dcard">
+          <div class="pic"><img src="assets/mall/IMG_3672.jpg" alt="周年限定毛巾"></div>
+          <div class="dname">周年限定毛巾</div>
+          <div class="dprice">500积分+89元</div>
+        </div>
+        <div class="dcard">
+          <div class="pic"><img src="assets/mall/IMG_3669.jpg" alt="动物帆布包"></div>
+          <div class="dname">动物帆布包</div>
+          <div class="dprice">500积分+89元</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  // 积分抵扣 Tab 切换
+  const tabs = document.querySelectorAll('#mallTabs .tab');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('on'));
+    t.classList.add('on');
+  }));
+</script>
+
+</body>
+</html>

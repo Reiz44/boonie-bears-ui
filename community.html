@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boonie Bears · 熊粉社区</title>
+<style>
+  /* ============ 全局（与首页同源） ============ */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #F7F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1B26;
+    --sub: #8A8B9A;
+    --line: rgba(27,27,38,.07);
+    --primary: #6A63C4;
+    --primary-deep: #4C4699;
+    --primary-soft: #E5E3F7;
+    --blue: #4C86C6;
+    --blue-soft: #DCE8F6;
+    --gold: #E3C77E;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(27,27,38,.06);
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(1200px 800px at 20% 0%, #EFEFFB 0%, transparent 60%),
+      radial-gradient(1000px 700px at 90% 100%, #E6EDF9 0%, transparent 55%),
+      #F2F1F7;
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 16px; color: var(--ink);
+  }
+
+  /* ============ 手机外框 ============ */
+  .phone {
+    width: 390px; height: 844px; max-height: calc(100vh - 80px);
+    background: var(--bg);
+    border-radius: 48px;
+    border: 10px solid #FDFDFE;
+    box-shadow: 0 24px 48px rgba(27,27,38,.16), 0 0 0 1px rgba(27,27,38,.08);
+    overflow-y: auto; overflow-x: hidden;
+    position: relative;
+    scrollbar-width: none;
+    display: flex; flex-direction: column;
+  }
+  .phone::-webkit-scrollbar { display: none; }
+
+  /* ============ 状态栏 + 顶栏 ============ */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247,247,252,.86);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .statusbar {
+    height: 34px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 26px 4px; font-size: 13px; font-weight: 600;
+  }
+  .statusbar .icons { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+  .appbar {
+    height: 52px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+  }
+  .appbar .actions { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+  .appbar .icon-btn {
+    position: relative;
+    display: grid; place-items: center;
+    background: transparent; border: 0; cursor: pointer; color: var(--ink);
+    text-decoration: none;
+  }
+  .appbar .badge {
+    position: absolute; top: -4px; right: -6px;
+    min-width: 16px; height: 16px; padding: 0 2px;
+    background: #E0475B; color: #fff; border-radius: 50%;
+    font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  }
+
+  /* ============ 顶部分类 Tab（嵌在 appbar 内） ============ */
+  .cats {
+    display: flex; justify-content: flex-start; gap: 18px;
+  }
+  .cat {
+    border: 0; background: transparent; cursor: pointer;
+    font-size: 17px; font-weight: 600; color: var(--sub); letter-spacing: .5px;
+    padding: 2px 0 6px; position: relative; transition: .25s;
+  }
+  .cat.on { color: var(--ink); font-weight: 700; }
+  .cat.on::after {
+    content: ""; position: absolute; left: 50%; bottom: 0;
+    width: 20px; height: 3px; border-radius: 2px;
+    background: var(--primary-deep);
+    transform: translateX(-50%);
+  }
+
+  /* ============ Banner ============ */
+  .banner {
+    margin: 14px 16px 0; border-radius: 20px; overflow: hidden;
+    aspect-ratio: 16/7.5; position: relative; box-shadow: var(--shadow);
+  }
+  .banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .banner .overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(24,22,40,.62) 0%, rgba(24,22,40,.12) 42%, transparent 62%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 16px 16px 26px; color: #fff; pointer-events: none;
+  }
+  .banner .overlay h2 { font-size: 16px; font-weight: 700; letter-spacing: .4px; text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+  .banner .badge {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+    color: var(--blue); font-size: 11px; font-weight: 700;
+    padding: 5px 10px; border-radius: 10px;
+    border: 1px solid rgba(76,134,198,.35);
+  }
+  .banner .dots {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px;
+  }
+  .dots .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.55); }
+  .dots .dot.on { width: 16px; border-radius: 3px; background: #fff; }
+
+  /* ============ 分享卡片（双列） ============ */
+  .feed { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 16px 0; }
+  .share {
+    cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; box-shadow: 0 6px 16px rgba(27,27,38,.05);
+  }
+  .share .pic { aspect-ratio: 1/1.2; overflow: hidden; }
+  .share .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .share:active .pic img { transform: scale(1.06); }
+  .share .body { padding: 10px 12px 12px; }
+  .share .cap {
+    font-size: 13px; font-weight: 600; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .share .user { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .share .user .ava { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+  .share .user .name { flex: 1; font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .share .user .like { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--sub); font-weight: 600; }
+  .share .user .like svg { width: 12px; height: 12px; fill: var(--sub); }
+
+  /* ============ 我的关注：空状态 ============ */
+  .follow-empty { padding: 90px 40px; text-align: center; }
+  .follow-empty .fic {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px;
+    background: var(--primary-soft); color: var(--primary);
+    display: grid; place-items: center;
+  }
+  .follow-empty .fic svg { transform: translateX(2px); }
+  .follow-empty p { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .follow-empty span { font-size: 12px; color: var(--sub); }
+
+  /* ============ 官方活动：官方快拍圈 ============ */
+  .stories {
+    display: flex; gap: 10px; justify-content: flex-start;
+    padding: 18px 16px 4px; overflow-x: auto; scrollbar-width: none;
+  }
+  .stories::-webkit-scrollbar { display: none; }
+  .story { flex-shrink: 0; width: 70px; text-align: center; cursor: pointer; }
+  a.story { display: block; text-decoration: none; color: inherit; }
+  .ring {
+    width: 68px; height: 68px; border-radius: 50%; padding: 2.5px; margin: 0 auto;
+    background: conic-gradient(from 210deg, #8E88D0, #4C86C6, #A9A3E0, #8E88D0);
+    position: relative;
+  }
+  .ring img {
+    width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+    border: 2.5px solid var(--bg); display: block;
+  }
+  .story .sname { font-size: 13px; margin-top: 9px; font-weight: 500; color: var(--ink); }
+  .sys-ava {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: var(--primary-soft); color: var(--primary-deep);
+    border: 2.5px solid var(--bg);
+    display: grid; place-items: center;
+  }
+  .sys-ava svg { width: 26px; height: 26px; }
+  .dot-badge {
+    position: absolute; top: 2px; right: 2px; z-index: 2;
+    min-width: 20px; height: 20px; padding: 0 5px;
+    background: var(--primary); color: #fff; border-radius: 50%;
+    font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  }
+
+  /* ============ 官方活动：IG 信息流 ============ */
+  .official-feed { display: flex; flex-direction: column; gap: 10px; padding: 12px 0 4px; }
+  .post { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .post-head { display: flex; align-items: center; gap: 11px; padding: 12px 16px; }
+  .post-head .ava { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+  .post-head .meta { flex: 1; min-width: 0; }
+  .post-head .name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .verified { width: 14px; height: 14px; flex-shrink: 0; }
+  .post-head .time { font-size: 11px; color: var(--sub); margin-top: 2px; }
+  .post-head .icon-btn {
+    background: transparent; border: 0; padding: 0; cursor: pointer;
+    color: var(--sub); display: grid; place-items: center;
+  }
+  .post-media { position: relative; aspect-ratio: 16/9; overflow: hidden; cursor: pointer; }
+  .post-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .burst { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .burst svg { width: 90px; height: 90px; color: #fff; opacity: 0; filter: drop-shadow(0 6px 18px rgba(0,0,0,.3)); }
+  .burst.pop svg { animation: burst .8s ease-out; }
+  @keyframes burst {
+    0% { opacity: 0; transform: scale(.3); }
+    15% { opacity: 1; transform: scale(1.12); }
+    30% { transform: scale(.95); }
+    45% { transform: scale(1); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.05); }
+  }
+  .post-actions { display: flex; align-items: center; gap: 16px; padding: 12px 16px 8px; }
+  .act {
+    display: flex; align-items: center; gap: 5px; background: none; border: 0;
+    cursor: pointer; color: var(--ink); font-size: 13px; font-weight: 600;
+  }
+  .act svg { width: 24px; height: 24px; }
+  .act.heart svg { transition: transform .18s; }
+  .act.heart.liked { color: #E0475B; }
+  .act.heart.liked svg { fill: currentColor; animation: heartbeat .35s; }
+  @keyframes heartbeat { 0% { transform: scale(.7); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  .post-actions .spacer { flex: 1; }
+  .post-caption { padding: 0 16px 14px; font-size: 13px; line-height: 1.55; }
+  .post-caption b { font-weight: 700; margin-right: 5px; }
+
+  /* ============ 浮动发布按钮 ============ */
+  .fab {
+    position: sticky; bottom: 96px; left: calc(100% - 72px); z-index: 40;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, #7C75CE 0%, #5C55AD 45%, #443E8C 100%);
+    color: #fff; border: 0; cursor: pointer;
+    display: grid; place-items: center;
+    box-shadow: 0 10px 24px rgba(76,70,153,.3), inset 0 1px 0 rgba(255,255,255,.32);
+    margin-left: auto; margin-right: 16px; transform: translateY(-8px);
+    transition: .2s;
+  }
+  .fab:active { transform: translateY(-8px) scale(.92); }
+  .fab svg { width: 22px; height: 22px; }
+
+  /* ============ 底部 TabBar ============ */
+  .tabbar {
+    position: sticky; bottom: 0; z-index: 50;
+    margin-top: auto;
+    background: rgba(255,255,255,.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-around; align-items: center;
+    padding: 10px 14px 26px;
+  }
+  .tab {
+    display: flex; align-items: center; gap: 5px; cursor: pointer;
+    border: 0; background: transparent; color: var(--sub);
+    font-size: 12px; font-weight: 700; letter-spacing: .3px;
+    padding: 9px 11px; border-radius: 22px; transition: .3s;
+    white-space: nowrap; flex-shrink: 0;
+    text-decoration: none;
+  }
+  .tab svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .tab.on {
+    background: var(--primary-deep);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(76,70,153,.15);
+  }
+
+  @media (max-width: 440px) {
+    body { padding: 0; }
+    .phone { width: 100%; height: 100vh; max-height: none; border: 0; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone" id="screen">
+
+  <!-- 状态栏 + 顶栏 -->
+  <div class="topbar">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.8" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="5" rx="1" fill="currentColor" opacity=".4"/></svg>
+      </span>
+    </div>
+    <div class="appbar">
+      <nav class="cats">
+        <button class="cat" data-panel="bubble">官方</button>
+        <button class="cat on" data-panel="share">分享</button>
+        <button class="cat" data-panel="follow">关注</button>
+      </nav>
+      <div class="actions">
+        <button class="icon-btn" aria-label="搜索">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button class="icon-btn" aria-label="消息">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span class="badge">2</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 官方活动面板 -->
+  <div class="panel" id="panel-bubble" hidden>
+
+    <!-- 官方快拍圈 -->
+    <div class="stories">
+      <a class="story" href="messages.html">
+        <div class="ring">
+          <span class="sys-ava">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </span>
+          <span class="dot-badge">3</span>
+        </div>
+        <div class="sname">官方泡泡</div>
+      </a>
+      <div class="story">
+        <div class="ring">
+          <img src="assets/avatar/2.jpg" alt="熊二">
+        </div>
+        <div class="sname">熊二</div>
+      </div>
+      <div class="story">
+        <div class="ring">
+          <img src="assets/avatar/6.png" alt="光头强">
+        </div>
+        <div class="sname">光头强</div>
+      </div>
+      <div class="story">
+        <div class="ring">
+          <img src="assets/avatar/1.jpg" alt="蹦蹦">
+        </div>
+        <div class="sname">蹦蹦</div>
+      </div>
+      <div class="story">
+        <div class="ring">
+          <img src="assets/avatar/4.jpg" alt="吉吉国王">
+        </div>
+        <div class="sname">吉吉国王</div>
+      </div>
+    </div>
+
+    <!-- 官方活动信息流 -->
+    <div class="official-feed">
+
+      <article class="post">
+        <div class="post-head">
+          <img class="ava" src="assets/avatar/official.jpg" alt="官方">
+          <div class="meta">
+            <div class="name">BonnieBears_official
+              <svg class="verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4C86C6"/><path d="M8.2 12.4l2.4 2.4 5.2-5.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="time">2026-10-10 12:47 · 狗熊岭</div>
+          </div>
+          <button class="icon-btn" aria-label="更多">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
+        </div>
+        <div class="post-media">
+          <img src="assets/official/10.jpg" alt="森林音乐会现场">
+          <div class="burst"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+        </div>
+        <div class="post-actions">
+          <button class="act heart like-btn" data-count="699">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            <span class="num">699</span>
+          </button>
+          <button class="act">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>178</span>
+          </button>
+          <span class="spacer"></span>
+          <button class="act">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+        <p class="post-caption"><b>BonnieBears_official</b>森林音乐会开幕啦！这个夏天，和熊大熊二一起把歌声唱遍狗熊岭</p>
+      </article>
+
+      <article class="post">
+        <div class="post-head">
+          <img class="ava" src="assets/avatar/official.jpg" alt="官方">
+          <div class="meta">
+            <div class="name">BonnieBears_official
+              <svg class="verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4C86C6"/><path d="M8.2 12.4l2.4 2.4 5.2-5.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="time">2026-11-02 09:30 · 狗熊岭官方商店</div>
+          </div>
+          <button class="icon-btn" aria-label="更多">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
+        </div>
+        <div class="post-media">
+          <img src="assets/official/9.jpg" alt="夏日限定周边">
+          <div class="burst"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+        </div>
+        <div class="post-actions">
+          <button class="act heart like-btn" data-count="342">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            <span class="num">342</span>
+          </button>
+          <button class="act">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>96</span>
+          </button>
+          <span class="spacer"></span>
+          <button class="act">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+        <p class="post-caption"><b>BonnieBears_official</b>夏日限定周边开售！毛绒挂件、帆布包和贴纸，会员可用积分兑换，先到先得</p>
+      </article>
+
+      <article class="post">
+        <div class="post-head">
+          <img class="ava" src="assets/avatar/official.jpg" alt="官方">
+          <div class="meta">
+            <div class="name">BonnieBears_official
+              <svg class="verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4C86C6"/><path d="M8.2 12.4l2.4 2.4 5.2-5.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="time">2026-11-20 18:05 · 狗熊岭营地</div>
+          </div>
+          <button class="icon-btn" aria-label="更多">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
+        </div>
+        <div class="post-media">
+          <img src="assets/official/15.jpg" alt="夏日露营">
+          <div class="burst"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+        </div>
+        <div class="post-actions">
+          <button class="act heart like-btn" data-count="588">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            <span class="num">588</span>
+          </button>
+          <button class="act">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>241</span>
+          </button>
+          <span class="spacer"></span>
+          <button class="act">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+        <p class="post-caption"><b>BonnieBears_official</b>夏日露营报名开启！跟着熊大熊二住帐篷、看星星，名额有限，官号主页链接直达</p>
+      </article>
+
+    </div>
+  </div>
+
+  <!-- 粉丝分享面板 -->
+  <div class="panel" id="panel-share">
+
+  <!-- Banner（复用首页 Hero 图源） -->
+  <section class="banner">
+    <img src="assets/official/activity.jpg" alt="官方活动">
+    <div class="overlay">
+      <h2>熊出没音乐会 · 今夏开唱</h2>
+    </div>
+    <span class="badge">官方活动</span>
+    <div class="dots">
+      <span class="dot on"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </section>
+
+  <!-- 粉丝分享（双列） -->
+  <section class="feed">
+    <article class="share">
+      <div class="pic">
+        <img src="assets/share/1.jpg" alt="手工折纸">
+      </div>
+      <div class="body">
+        <div class="cap">挑战全网最像的收工折纸熊大</div>
+        <div class="user">
+          <img class="ava" src="assets/share/u1.jpg" alt="用户">
+          <span class="name">手工小木屋</span>
+          <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>512</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="share">
+      <div class="pic">
+        <img src="assets/share/2.jpg" alt="手工羊毛毡">
+      </div>
+      <div class="body">
+        <div class="cap">羊毛毡戳了只迷你熊二，手已废但值得</div>
+        <div class="user">
+          <img class="ava" src="assets/share/u2.jpg" alt="用户">
+          <span class="name">森林手艺人</span>
+          <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>94</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="share">
+      <div class="pic">
+        <img src="assets/share/3.jpg" alt="周边开箱">
+      </div>
+      <div class="body">
+        <div class="cap">积分换的毛绒熊到货啦，手感比想象中好</div>
+        <div class="user">
+          <img class="ava" src="assets/share/u3.jpg" alt="用户">
+          <span class="name">团子不打烊</span>
+          <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>178</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="share">
+      <div class="pic">
+        <img src="assets/share/4.jpg" alt="观影打卡">
+      </div>
+      <div class="body">
+        <div class="cap">三刷大电影达成！这次终于坐到中间位</div>
+        <div class="user">
+          <img class="ava" src="assets/share/u4.jpg" alt="用户">
+          <span class="name">狗熊岭夜巡员</span>
+          <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>512</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="share">
+      <div class="pic">
+        <img src="assets/share/5.jpg" alt="追番手账">
+      </div>
+      <div class="body">
+        <div class="cap">做了页追番手账，把森林音乐会记下来了</div>
+        <div class="user">
+          <img class="ava" src="assets/share/u5.jpg" alt="用户">
+          <span class="name">手账小熊</span>
+          <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>203</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="share">
+      <div class="pic">
+        <img src="assets/share/6.jpg" alt="野餐甜点">
+      </div>
+      <div class="body">
+        <div class="cap">烤了蜂蜜小熊饼干，致敬光头强的蜂蜜罐</div>
+        <div class="user">
+          <img class="ava" src="assets/share/u6.jpg" alt="用户">
+          <span class="name">甜点森林</span>
+          <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>347</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 浮动发布按钮 -->
+  <button class="fab" aria-label="发布">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  </div>
+
+  <!-- 我的关注面板 -->
+  <div class="panel" id="panel-follow" hidden>
+    <div class="follow-empty">
+      <span class="fic">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+      </span>
+      <p>还没有关注任何熊粉</p>
+      <span>去「分享」发现有趣的灵魂吧</span>
+    </div>
+  </div>
+
+  <!-- 底部 TabBar -->
+  <nav class="tabbar">
+    <a class="tab" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V10.5z"/></svg>
+      首页
+    </a>
+    <a class="tab on" href="community.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      社区
+    </a>
+    <a class="tab" href="pet-home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+      互动
+    </a>
+    <a class="tab" href="profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      我的
+    </a>
+  </nav>
+
+</div>
+
+<script>
+  // 顶部内容 Tab 切换（官方 / 分享 / 关注）
+  document.querySelectorAll('.cats .cat').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('.cats .cat').forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+      document.querySelectorAll('.panel').forEach(p => p.hidden = true);
+      document.getElementById('panel-' + c.dataset.panel).hidden = false;
+      document.getElementById('screen').scrollTo({ top: 0 });
+    });
+  });
+
+  // 官方信息流：点赞 + 双击大图心形动画
+  function toggleLike(btn, force) {
+    if (!btn) return;
+    const num = btn.querySelector('.num');
+    const liked = force === true ? true : !btn.classList.contains('liked');
+    const base = parseInt(btn.dataset.count, 10);
+    btn.classList.toggle('liked', liked);
+    num.textContent = liked ? base + 1 : base;
+  }
+  document.querySelectorAll('.official-feed .like-btn').forEach(btn => {
+    btn.addEventListener('click', () => toggleLike(btn));
+  });
+  document.querySelectorAll('.official-feed .post-media').forEach(media => {
+    const burst = media.querySelector('.burst');
+    const likeBtn = media.closest('.post').querySelector('.like-btn');
+    let lastTap = 0;
+    media.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        burst.classList.remove('pop'); void burst.offsetWidth;
+        burst.classList.add('pop');
+        toggleLike(likeBtn, true);
+      }
+      lastTap = now;
+    });
+  });
+</script>
+
+</body>
+</html>

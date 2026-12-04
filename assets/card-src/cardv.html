@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #EDEAF6; }
+  body { display: grid; place-items: center; padding: 0; }
+
+  .card {
+    position: relative;
+    width: 640px;
+    overflow: hidden;
+    padding: 46px 46px 40px;
+    display: flex; flex-direction: column;
+    background:
+      radial-gradient(260px 220px at 88% 0%, rgba(255,255,255,.30), transparent 70%),
+      linear-gradient(140deg, #4C4699 0%, #6E67C4 55%, #918AD6 100%);
+    border-radius: 32px;
+    box-shadow: 0 24px 60px rgba(76,70,153,.28);
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    color: #fff;
+  }
+  /* 右下装饰圆 */
+  .card::after {
+    content: ""; position: absolute; right: -80px; bottom: -90px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: rgba(255,255,255,.09);
+  }
+  /* 左下淡光 */
+  .card::before {
+    content: ""; position: absolute; left: -70px; top: 44%;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(160,196,236,.22), transparent 70%);
+  }
+  .inner { position: relative; z-index: 2; display: flex; flex-direction: column; }
+
+  /* 顶部标题 */
+  .head {
+    text-align: center; font-size: 28px; font-weight: 600;
+    letter-spacing: 13px; color: rgba(255,255,255,.92);
+    padding-left: 13px;
+  }
+  .rule { height: 1px; background: rgba(255,255,255,.18); margin: 26px 0 34px; }
+
+  /* 头像 + 姓名生日 */
+  .who { display: flex; align-items: center; gap: 30px; }
+  .who img {
+    width: 150px; height: 150px; border-radius: 50%; object-fit: cover;
+    border: 5px solid rgba(255,255,255,.85);
+    box-shadow: 0 10px 26px rgba(40,32,90,.25);
+  }
+  .who .name { font-size: 28px; font-weight: 700; letter-spacing: 1px; }
+  .who .birth { font-size: 22px; color: rgba(255,255,255,.74); margin-top: 12px; letter-spacing: 1px; }
+
+  /* 三行字段 */
+  .fields { margin-top: 40px; }
+  .field { padding: 24px 0; border-top: 1px solid rgba(255,255,255,.16); font-size: 27px; letter-spacing: .5px; }
+  .field:last-child { border-bottom: 1px solid rgba(255,255,255,.16); }
+  .field .lab { color: rgba(255,255,255,.62); font-size: 20px; letter-spacing: 2px; margin-bottom: 9px; }
+  .field .val { font-weight: 600; }
+  .field b { font-size: 33px; font-weight: 800; letter-spacing: .5px; margin: 0 3px; }
+
+  /* 底部 ID */
+  .foot {
+    margin-top: 34px; padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,.16);
+    text-align: center;
+    font-size: 21px; letter-spacing: 5px;
+    color: rgba(255,255,255,.82);
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="inner">
+      <div class="head">熊粉星球护照</div>
+      <div class="rule"></div>
+
+      <div class="who">
+        <img src="../avatar/2.jpg" alt="头像">
+        <div>
+          <div class="name">最爱熊出没</div>
+          <div class="birth">生日 8 月 8 日</div>
+        </div>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <div class="lab">星球称号</div>
+          <div class="val">Level 7 · 星球守护者</div>
+        </div>
+        <div class="field">你已登录熊粉星球 <b>79</b> 天</div>
+        <div class="field">熊粉星球第 <b>1889</b> 位居民</div>
+      </div>
+
+      <div class="foot">ID：122398790</div>
+    </div>
+  </div>
+</body>
+</html>

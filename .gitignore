@@ -1,0 +1,16 @@
+# 系统 / 编辑器
+.DS_Store
+.idea/
+.vscode/
+
+# Trae 生成的分享打包产物（每个 23MB，临时文件）
+.trae-html-share-packages/
+
+# 临时预览与截图
+.preview-*.html
+ScreenShot_*.png
+
+# 原始素材目录（图片已整理进 assets/，不重复入库）
+/2/
+/商品/
+/pet/
