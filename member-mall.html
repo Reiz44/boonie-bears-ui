@@ -121,8 +121,8 @@
   .tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .tri.scroll {
     display: flex; overflow-x: auto; gap: 10px;
+    margin: 0 -16px 0 0; padding: 0 0 2px 16px;
     scrollbar-width: none; scroll-snap-type: x mandatory;
-    padding-bottom: 2px;
   }
   .tri.scroll::-webkit-scrollbar { display: none; }
   .tri.scroll .gcard { flex: 0 0 148px; scroll-snap-align: start; }
@@ -180,7 +180,7 @@
   .cta-sm svg { width: 15px; height: 15px; }
 
   /* ============ 积分抵扣：胶囊 Tab ============ */
-  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
   .tab {
     border: 1px solid var(--line); background: var(--card); cursor: pointer;
     font-size: 12px; font-weight: 600; color: #5E5F70;
