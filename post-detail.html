@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boonie Bears · 内容详情</title>
+<style>
+  /* ============ 全局（与其他页同源） ============ */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #F7F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1B26;
+    --sub: #8A8B9A;
+    --line: rgba(27,27,38,.07);
+    --primary: #6A63C4;
+    --primary-deep: #4C4699;
+    --primary-soft: #E5E3F7;
+    --blue: #4C86C6;
+    --blue-soft: #DCE8F6;
+    --gold: #E3C77E;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(27,27,38,.06);
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(1200px 800px at 20% 0%, #EFEFFB 0%, transparent 60%),
+      radial-gradient(1000px 700px at 90% 100%, #E6EDF9 0%, transparent 55%),
+      #F2F1F7;
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 16px; color: var(--ink);
+  }
+
+  /* ============ 手机外框 ============ */
+  .phone {
+    width: 390px; height: 844px; max-height: calc(100vh - 80px);
+    background: var(--bg);
+    border-radius: 48px;
+    border: 10px solid #FDFDFE;
+    box-shadow: 0 24px 48px rgba(27,27,38,.16), 0 0 0 1px rgba(27,27,38,.08);
+    overflow-y: auto; overflow-x: hidden;
+    position: relative;
+    scrollbar-width: none;
+    display: flex; flex-direction: column;
+  }
+  .phone::-webkit-scrollbar { display: none; }
+
+  /* ============ 状态栏 + 顶栏 ============ */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247,247,252,.86);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .statusbar {
+    height: 34px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 26px 4px; font-size: 13px; font-weight: 600;
+  }
+  .statusbar .icons { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+  .appbar {
+    height: 52px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+  }
+  .appbar .title { font-size: 17px; font-weight: 700; letter-spacing: .3px; }
+  .icon-btn {
+    position: relative; display: grid; place-items: center;
+    background: transparent; border: 0; cursor: pointer; color: var(--ink);
+    text-decoration: none;
+  }
+
+  .page { padding: 14px 16px 22px; }
+
+  /* ============ 作者行 ============ */
+  .author { display: flex; align-items: center; gap: 11px; }
+  .author .ava {
+    width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+    background: var(--primary-soft); flex-shrink: 0;
+  }
+  .author .who { flex: 1; min-width: 0; }
+  .author .name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .verified { width: 15px; height: 15px; flex-shrink: 0; }
+  .author .sub { font-size: 11px; color: var(--sub); margin-top: 3px; }
+  .follow {
+    flex-shrink: 0; border: 0; cursor: pointer; font-family: inherit;
+    background: var(--primary); color: #fff;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .3px;
+    padding: 7px 13px; border-radius: 999px; transition: .22s;
+  }
+  .follow:active { transform: scale(.96); }
+  .follow.on { background: var(--primary-soft); color: var(--primary-deep); }
+
+  /* ============ 大图 ============ */
+  .media {
+    position: relative; margin-top: 14px; border-radius: 18px;
+    overflow: hidden; background: var(--primary-soft); cursor: pointer;
+  }
+  .media img { width: 100%; height: auto; display: block; }
+  .burst { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .burst svg { width: 90px; height: 90px; color: #fff; opacity: 0; filter: drop-shadow(0 6px 18px rgba(0,0,0,.3)); }
+  .burst.pop svg { animation: burst .8s ease-out; }
+  @keyframes burst {
+    0% { opacity: 0; transform: scale(.3); }
+    15% { opacity: 1; transform: scale(1.12); }
+    30% { transform: scale(.95); }
+    45% { transform: scale(1); }
+    70% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.05); }
+  }
+
+  /* ============ 互动行 ============ */
+  .actions { display: flex; align-items: center; gap: 16px; padding: 14px 2px 0; }
+  .act {
+    display: flex; align-items: center; gap: 5px; background: none; border: 0;
+    cursor: pointer; color: var(--ink); font-size: 13px; font-weight: 600;
+    font-family: inherit;
+  }
+  .act svg { width: 23px; height: 23px; }
+  .act.heart svg { transition: transform .18s; }
+  .act.heart.liked { color: #E0475B; }
+  .act.heart.liked svg { fill: currentColor; animation: heartbeat .35s; }
+  .act.fav.on { color: var(--primary); }
+  .act.fav.on svg { fill: currentColor; }
+  @keyframes heartbeat { 0% { transform: scale(.7); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  .actions .spacer { flex: 1; }
+
+  /* ============ 正文 ============ */
+  .detail { margin-top: 10px; }
+  .detail h3 { font-size: 15px; font-weight: 700; letter-spacing: .2px; }
+  .detail p { margin-top: 7px; font-size: 13px; line-height: 1.68; color: #3B3B49; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+  .tag {
+    font-size: 11.5px; font-weight: 600; color: var(--primary);
+    background: var(--primary-soft); padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* ============ 评论区 ============ */
+  .cmt-head { display: flex; align-items: baseline; gap: 7px; margin-top: 24px; }
+  .cmt-head h2 { font-size: 15px; font-weight: 700; }
+  .cmt-head span { font-size: 11.5px; color: var(--sub); }
+  .cmt-item { display: flex; gap: 10px; padding: 14px 0; }
+  .cmt-item + .cmt-item { border-top: 1px solid var(--line); }
+  .cmt-item .cava {
+    width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+    background: var(--primary-soft); flex-shrink: 0;
+  }
+  .cmt-item .cmain { flex: 1; min-width: 0; }
+  .cmt-item .crow { display: flex; align-items: center; gap: 6px; }
+  .cmt-item .cname { font-size: 12.5px; font-weight: 700; }
+  .cmt-item .ctime { font-size: 10.5px; color: var(--sub); }
+  .cmt-item .ctext { margin-top: 4px; font-size: 12.5px; line-height: 1.6; color: #3B3B49; word-break: break-word; }
+  .clike {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: none; border: 0; cursor: pointer; color: var(--sub);
+    font-size: 10px; font-weight: 600; font-family: inherit;
+    padding-top: 2px; flex-shrink: 0;
+  }
+  .clike svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .clike.on { color: #E0475B; }
+  .clike.on svg { fill: currentColor; }
+
+  /* ============ 底部评论输入 ============ */
+  .cbar {
+    position: sticky; bottom: 0; z-index: 60; margin-top: auto;
+    display: flex; align-items: center; gap: 9px;
+    padding: 10px 14px 22px;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--line);
+  }
+  .cbar .cava { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .cbar input {
+    flex: 1; min-width: 0; border: 0; outline: 0; font-family: inherit;
+    background: #F1F1F8; border-radius: 999px;
+    padding: 10px 14px; font-size: 12.5px; color: var(--ink);
+  }
+  .cbar input::placeholder { color: var(--sub); }
+  .cbar .send {
+    flex-shrink: 0; border: 0; cursor: pointer; font-family: inherit;
+    background: var(--primary-deep); color: #fff;
+    font-size: 12px; font-weight: 700; letter-spacing: .3px;
+    padding: 9px 15px; border-radius: 999px;
+    box-shadow: 0 4px 10px rgba(76,70,153,.2); transition: .2s;
+  }
+  .cbar .send:active { transform: scale(.96); }
+
+  @media (max-width: 440px) {
+    body { padding: 0; }
+    .phone { width: 100%; height: 100vh; max-height: none; border: 0; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone" id="screen">
+
+  <!-- 状态栏 + 顶栏 -->
+  <div class="topbar">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.8" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="5" rx="1" fill="currentColor" opacity=".4"/></svg>
+      </span>
+    </div>
+    <div class="appbar">
+      <a class="icon-btn" id="backBtn" href="community.html" aria-label="返回">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <span class="title">内容详情</span>
+      <button class="icon-btn" aria-label="更多">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- 作者 -->
+    <div class="author">
+      <img class="ava" id="authorAva" src="assets/avatar/official.jpg" alt="作者">
+      <div class="who">
+        <div class="name" id="authorName">BoonieBears_official</div>
+        <div class="sub" id="authorSub"></div>
+      </div>
+      <button class="follow" id="followBtn">+ 关注</button>
+    </div>
+
+    <!-- 大图 -->
+    <div class="media" id="media">
+      <img id="postImg" src="" alt="">
+      <div class="burst" id="burst">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      </div>
+    </div>
+
+    <!-- 互动 -->
+    <div class="actions">
+      <button class="act heart" id="likeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span id="likeNum">0</span>
+      </button>
+      <button class="act" id="cmtJump">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span id="cmtNum">0</span>
+      </button>
+      <span class="spacer"></span>
+      <button class="act fav" id="favBtn" aria-label="收藏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </div>
+
+    <!-- 正文 -->
+    <div class="detail">
+      <h3 id="postTitle"></h3>
+      <p id="postBody"></p>
+      <div class="tags" id="postTags"></div>
+    </div>
+
+    <!-- 评论 -->
+    <div class="cmt-head">
+      <h2>评论</h2>
+      <span id="cmtTotal"></span>
+    </div>
+    <div class="cmts" id="cmtList"></div>
+
+  </div>
+
+  <!-- 底部评论输入 -->
+  <form class="cbar" id="cbar">
+    <img class="cava" src="assets/avatar/2.jpg" alt="我">
+    <input id="cinput" type="text" placeholder="说点什么…" autocomplete="off">
+    <button class="send" type="submit">发送</button>
+  </form>
+
+</div>
+
+<script>
+  const HEART = '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/>';
+  const VERIFIED = '<svg class="verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4C86C6"/><path d="M8.2 12.4l2.4 2.4 5.2-5.2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  // 内容数据：official-1~3 来自社区「官方」，share-1~6 来自社区「分享」
+  const DATA = {
+    'official-1': {
+      author: 'BoonieBears_official', avatar: 'assets/avatar/official.jpg', verified: true,
+      time: '2026-10-10 12:47 · 狗熊岭',
+      img: 'assets/official/10.jpg',
+      title: '森林音乐会开幕啦！',
+      text: '这个夏天，和熊大熊二一起把歌声唱遍狗熊岭。现场有森林合唱团、蜂蜜糖果屋和超多互动打卡点，快带上好心情来赴约吧。',
+      tags: ['熊出没', '森林音乐会', '狗熊岭的夏天'],
+      likes: 699, total: 178,
+      comments: [
+        { name: '蜂蜜罐罐', avatar: 'assets/avatar/2.jpg', time: '2小时前', text: '已经在路上了！熊大今年的开场曲必须给满分', likes: 12 },
+        { name: '狗熊岭常驻居民', avatar: 'assets/avatar/3.jpg', time: '5小时前', text: '去年去过一次，氛围真的绝了，今年带朋友一起', likes: 8 },
+        { name: '森林手艺人', avatar: 'assets/share/u2.jpg', time: '1天前', text: '求问会场几点开始检票呀？', likes: 3 }
+      ]
+    },
+    'official-2': {
+      author: 'BoonieBears_official', avatar: 'assets/avatar/official.jpg', verified: true,
+      time: '2026-11-02 09:30 · 狗熊岭官方商店',
+      img: 'assets/official/9.jpg',
+      title: '夏日限定周边开售！',
+      text: '毛绒挂件、帆布包和贴纸一次到齐，会员还能用积分兑换，先到先得。数量不多，手慢的只能等下一批了。',
+      tags: ['熊出没周边', '夏日限定', '会员积分兑换'],
+      likes: 342, total: 96,
+      comments: [
+        { name: '团子不打烊', avatar: 'assets/share/u3.jpg', time: '1小时前', text: '积分换的已经收到啦，毛绒挂件手感很好', likes: 9 },
+        { name: '手账小熊', avatar: 'assets/share/u5.jpg', time: '3小时前', text: '贴纸一整套都想要！！', likes: 5 },
+        { name: '甜点森林', avatar: 'assets/share/u6.jpg', time: '6小时前', text: '帆布包能装电脑吗？蹲个实测', likes: 2 }
+      ]
+    },
+    'official-3': {
+      author: 'BoonieBears_official', avatar: 'assets/avatar/official.jpg', verified: true,
+      time: '2026-11-20 18:05 · 狗熊岭营地',
+      img: 'assets/official/15.jpg',
+      title: '夏日露营报名开启！',
+      text: '跟着熊大熊二住帐篷、看星星，夜里有森林电影院和篝火晚会。名额有限，官号主页链接直达报名。',
+      tags: ['熊出没露营', '狗熊岭营地', '夏日限定'],
+      likes: 588, total: 241,
+      comments: [
+        { name: '狗熊岭夜巡员', avatar: 'assets/share/u4.jpg', time: '2小时前', text: '去年住过，半夜真的能听到虫鸣，很治愈', likes: 15 },
+        { name: '手工小木屋', avatar: 'assets/share/u1.jpg', time: '4小时前', text: '已报名！蹲一个同行的伙伴', likes: 7 },
+        { name: '蜂蜜罐罐', avatar: 'assets/avatar/2.jpg', time: '1天前', text: '带小孩适合几岁以上的呀？', likes: 4 }
+      ]
+    },
+    'share-1': {
+      author: '手工小木屋', avatar: 'assets/share/u1.jpg', verified: false,
+      time: '2026-12-12 20:16 · 狗熊岭',
+      img: 'assets/share/1.jpg',
+      title: '挑战全网最像的收工折纸熊大',
+      text: '用掉三张牛皮纸加一个下午，折了一只熊大。耳朵和肚皮的颜色最难调，最后自己都看乐了。',
+      tags: ['手工', '折纸熊大', '熊出没'],
+      likes: 512, total: 3,
+      comments: [
+        { name: '森林手艺人', avatar: 'assets/share/u2.jpg', time: '3小时前', text: '这手艺也太好了吧，求个教程', likes: 10 },
+        { name: '狗熊岭夜巡员', avatar: 'assets/share/u4.jpg', time: '5小时前', text: '像到有点想笑，是褒义', likes: 6 },
+        { name: '甜点森林', avatar: 'assets/share/u6.jpg', time: '1天前', text: '已存图，周末也试试', likes: 2 }
+      ]
+    },
+    'share-2': {
+      author: '森林手艺人', avatar: 'assets/share/u2.jpg', verified: false,
+      time: '2026-12-11 22:40 · 狗熊岭',
+      img: 'assets/share/2.jpg',
+      title: '羊毛毡戳了只迷你熊二，手已废但值得',
+      text: '戳了整整两个晚上，手指被扎了三次。成品比想象中圆，放在桌上看着心情都变好了。',
+      tags: ['羊毛毡', '熊二', '手工'],
+      likes: 94, total: 3,
+      comments: [
+        { name: '手工小木屋', avatar: 'assets/share/u1.jpg', time: '2小时前', text: '太可爱了，圆滚滚的', likes: 8 },
+        { name: '手账小熊', avatar: 'assets/share/u5.jpg', time: '6小时前', text: '被扎三次还坚持，是真的很爱', likes: 4 },
+        { name: '团子不打烊', avatar: 'assets/share/u3.jpg', time: '1天前', text: '出不出教程啊想学', likes: 1 }
+      ]
+    },
+    'share-3': {
+      author: '团子不打烊', avatar: 'assets/share/u3.jpg', verified: false,
+      time: '2026-12-10 18:02 · 狗熊岭',
+      img: 'assets/share/3.jpg',
+      title: '积分换的毛绒熊到货啦',
+      text: '攒了小半年的积分终于没白攒，实物比图片还软，手感比想象中好太多。',
+      tags: ['周边开箱', '会员积分', '熊出没'],
+      likes: 178, total: 3,
+      comments: [
+        { name: '甜点森林', avatar: 'assets/share/u6.jpg', time: '1小时前', text: '我也是上周换的，同款哈哈', likes: 6 },
+        { name: '蜂蜜罐罐', avatar: 'assets/avatar/2.jpg', time: '5小时前', text: '这个要多少积分呀？', likes: 3 },
+        { name: '森林手艺人', avatar: 'assets/share/u2.jpg', time: '2天前', text: '熊出没的周边做工一直可以的', likes: 2 }
+      ]
+    },
+    'share-4': {
+      author: '狗熊岭夜巡员', avatar: 'assets/share/u4.jpg', verified: false,
+      time: '2026-12-09 21:30 · 万达影城',
+      img: 'assets/share/4.jpg',
+      title: '三刷大电影达成！',
+      text: '这次终于坐到中间位，音效和画面都爽到了。片尾彩蛋还是没忍住又看了一遍。',
+      tags: ['熊出没大电影', '观影打卡'],
+      likes: 512, total: 3,
+      comments: [
+        { name: '手工小木屋', avatar: 'assets/share/u1.jpg', time: '4小时前', text: '三刷也太拼了，我还在等二刷', likes: 9 },
+        { name: '手账小熊', avatar: 'assets/share/u5.jpg', time: '7小时前', text: '片尾彩蛋真的值回票价', likes: 5 },
+        { name: '团子不打烊', avatar: 'assets/share/u3.jpg', time: '1天前', text: '中间位是灵魂', likes: 2 }
+      ]
+    },
+    'share-5': {
+      author: '手账小熊', avatar: 'assets/share/u5.jpg', verified: false,
+      time: '2026-12-08 15:20 · 狗熊岭',
+      img: 'assets/share/5.jpg',
+      title: '做了页追番手账',
+      text: '把森林音乐会的每首歌都记下来了，还贴了票根和贴纸，翻起来超有成就感。',
+      tags: ['手账', '森林音乐会'],
+      likes: 203, total: 3,
+      comments: [
+        { name: '甜点森林', avatar: 'assets/share/u6.jpg', time: '2小时前', text: '排版好好看，字也好看', likes: 7 },
+        { name: '狗熊岭夜巡员', avatar: 'assets/share/u4.jpg', time: '6小时前', text: '这页手账比官方纪念册还用心', likes: 4 },
+        { name: '森林手艺人', avatar: 'assets/share/u2.jpg', time: '1天前', text: '贴纸是哪买的呀', likes: 1 }
+      ]
+    },
+    'share-6': {
+      author: '甜点森林', avatar: 'assets/share/u6.jpg', verified: false,
+      time: '2026-12-07 16:45 · 狗熊岭',
+      img: 'assets/share/6.jpg',
+      title: '烤了蜂蜜小熊饼干',
+      text: '致敬光头强的蜂蜜罐，捏了六只小熊饼干。烤得有点焦边，但闻着很香，已经全吃完了。',
+      tags: ['烘焙', '蜂蜜饼干', '熊出没'],
+      likes: 347, total: 3,
+      comments: [
+        { name: '手账小熊', avatar: 'assets/share/u5.jpg', time: '3小时前', text: '看着就好吃，焦边反而更香', likes: 8 },
+        { name: '蜂蜜罐罐', avatar: 'assets/avatar/2.jpg', time: '5小时前', text: '光头强看了都要来抢', likes: 6 },
+        { name: '团子不打烊', avatar: 'assets/share/u3.jpg', time: '1天前', text: '求配方！', likes: 2 }
+      ]
+    }
+  };
+
+  const post = DATA[new URLSearchParams(location.search).get('id')] || DATA['official-1'];
+
+  /* ---------- 渲染内容 ---------- */
+  document.title = post.title + ' · Boonie Bears';
+  document.getElementById('authorAva').src = post.avatar;
+  document.getElementById('authorAva').alt = post.author;
+  document.getElementById('authorName').innerHTML = post.author + (post.verified ? VERIFIED : '');
+  document.getElementById('authorSub').textContent = post.time;
+  document.getElementById('postImg').src = post.img;
+  document.getElementById('postImg').alt = post.title;
+  document.getElementById('postTitle').textContent = post.title;
+  document.getElementById('postBody').textContent = post.text;
+  document.getElementById('postTags').innerHTML = post.tags.map(t => '<span class="tag">#' + t + '</span>').join('');
+
+  /* ---------- 互动 ---------- */
+  const likeBtn = document.getElementById('likeBtn');
+  const likeNum = document.getElementById('likeNum');
+  const cmtNum = document.getElementById('cmtNum');
+  const cmtTotal = document.getElementById('cmtTotal');
+  let liked = false;
+
+  function syncCounts() {
+    likeNum.textContent = post.likes + (liked ? 1 : 0);
+    cmtNum.textContent = post.total;
+    cmtTotal.textContent = '共 ' + post.total + ' 条';
+  }
+  syncCounts();
+
+  likeBtn.addEventListener('click', () => {
+    liked = !liked;
+    likeBtn.classList.toggle('liked', liked);
+    syncCounts();
+  });
+
+  // 关注
+  const followBtn = document.getElementById('followBtn');
+  followBtn.addEventListener('click', () => {
+    const on = followBtn.classList.toggle('on');
+    followBtn.textContent = on ? '已关注' : '+ 关注';
+  });
+
+  // 收藏
+  const favBtn = document.getElementById('favBtn');
+  favBtn.addEventListener('click', () => favBtn.classList.toggle('on'));
+
+  // 评论图标滚动到评论区
+  document.getElementById('cmtJump').addEventListener('click', () => {
+    document.getElementById('cmtList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // 双击大图：心形 + 点赞
+  const media = document.getElementById('media');
+  const burst = document.getElementById('burst');
+  let lastTap = 0;
+  media.addEventListener('click', () => {
+    const now = Date.now();
+    if (now - lastTap < 300) {
+      burst.classList.remove('pop'); void burst.offsetWidth;
+      burst.classList.add('pop');
+      if (!liked) { liked = true; likeBtn.classList.add('liked'); syncCounts(); }
+    }
+    lastTap = now;
+  });
+
+  /* ---------- 评论列表 ---------- */
+  const cmtList = document.getElementById('cmtList');
+
+  function renderComments() {
+    cmtList.innerHTML = post.comments.map((c, i) =>
+      '<div class="cmt-item">' +
+        '<img class="cava" src="' + c.avatar + '" alt="' + c.name + '">' +
+        '<div class="cmain">' +
+          '<div class="crow"><span class="cname">' + c.name + '</span><span class="ctime">' + c.time + '</span></div>' +
+          '<div class="ctext">' + c.text + '</div>' +
+        '</div>' +
+        '<button class="clike' + (c.liked ? ' on' : '') + '" data-i="' + i + '">' +
+          '<svg viewBox="0 0 24 24">' + HEART + '</svg>' +
+          '<span>' + c.likes + '</span>' +
+        '</button>' +
+      '</div>'
+    ).join('');
+    syncCounts();
+  }
+  renderComments();
+
+  cmtList.addEventListener('click', e => {
+    const btn = e.target.closest('.clike');
+    if (!btn) return;
+    const c = post.comments[+btn.dataset.i];
+    c.likes += c.liked ? -1 : 1;
+    c.liked = !c.liked;
+    renderComments();
+  });
+
+  /* ---------- 发表评论 ---------- */
+  const cinput = document.getElementById('cinput');
+  document.getElementById('cbar').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = cinput.value.trim();
+    if (!v) return;
+    post.comments.unshift({ name: '最爱熊出没', avatar: 'assets/avatar/2.jpg', time: '刚刚', text: v, likes: 0 });
+    post.total += 1;
+    cinput.value = '';
+    renderComments();
+    cmtList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ---------- 返回：从社区进来就退回上一页 ---------- */
+  document.getElementById('backBtn').addEventListener('click', e => {
+    if ((document.referrer || '').includes('community.html')) {
+      e.preventDefault();
+      history.back();
+    }
+  });
+</script>
+
+</body>
+</html>

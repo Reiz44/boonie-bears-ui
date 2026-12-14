@@ -124,6 +124,7 @@
   /* ============ 分享卡片（双列） ============ */
   .feed { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 16px 0; }
   .share {
+    display: block; text-decoration: none; color: inherit;
     cursor: pointer;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     overflow: hidden; box-shadow: 0 6px 16px rgba(27,27,38,.05);
@@ -231,7 +232,7 @@
     position: sticky; bottom: 96px; left: calc(100% - 72px); z-index: 40;
     width: 52px; height: 52px; border-radius: 50%;
     background: linear-gradient(135deg, #7C75CE 0%, #5C55AD 45%, #443E8C 100%);
-    color: #fff; border: 0; cursor: pointer;
+    color: #fff; border: 0; cursor: pointer; text-decoration: none;
     display: grid; place-items: center;
     box-shadow: 0 10px 24px rgba(76,70,153,.3), inset 0 1px 0 rgba(255,255,255,.32);
     margin-left: auto; margin-right: 16px; transform: translateY(-8px);
@@ -359,7 +360,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
           </button>
         </div>
-        <div class="post-media">
+        <div class="post-media" data-href="post-detail.html?id=official-1">
           <img src="assets/official/10.jpg" alt="森林音乐会现场">
           <div class="burst"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
         </div>
@@ -393,7 +394,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
           </button>
         </div>
-        <div class="post-media">
+        <div class="post-media" data-href="post-detail.html?id=official-2">
           <img src="assets/official/9.jpg" alt="夏日限定周边">
           <div class="burst"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
         </div>
@@ -427,7 +428,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
           </button>
         </div>
-        <div class="post-media">
+        <div class="post-media" data-href="post-detail.html?id=official-3">
           <img src="assets/official/15.jpg" alt="夏日露营">
           <div class="burst"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
         </div>
@@ -470,7 +471,7 @@
 
   <!-- 粉丝分享（双列） -->
   <section class="feed">
-    <article class="share">
+    <a class="share" href="post-detail.html?id=share-1">
       <div class="pic">
         <img src="assets/share/1.jpg" alt="手工折纸">
       </div>
@@ -482,9 +483,9 @@
           <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>512</span>
         </div>
       </div>
-    </article>
+    </a>
 
-    <article class="share">
+    <a class="share" href="post-detail.html?id=share-2">
       <div class="pic">
         <img src="assets/share/2.jpg" alt="手工羊毛毡">
       </div>
@@ -496,9 +497,9 @@
           <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>94</span>
         </div>
       </div>
-    </article>
+    </a>
 
-    <article class="share">
+    <a class="share" href="post-detail.html?id=share-3">
       <div class="pic">
         <img src="assets/share/3.jpg" alt="周边开箱">
       </div>
@@ -510,9 +511,9 @@
           <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>178</span>
         </div>
       </div>
-    </article>
+    </a>
 
-    <article class="share">
+    <a class="share" href="post-detail.html?id=share-4">
       <div class="pic">
         <img src="assets/share/4.jpg" alt="观影打卡">
       </div>
@@ -524,9 +525,9 @@
           <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>512</span>
         </div>
       </div>
-    </article>
+    </a>
 
-    <article class="share">
+    <a class="share" href="post-detail.html?id=share-5">
       <div class="pic">
         <img src="assets/share/5.jpg" alt="追番手账">
       </div>
@@ -538,9 +539,9 @@
           <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>203</span>
         </div>
       </div>
-    </article>
+    </a>
 
-    <article class="share">
+    <a class="share" href="post-detail.html?id=share-6">
       <div class="pic">
         <img src="assets/share/6.jpg" alt="野餐甜点">
       </div>
@@ -552,13 +553,13 @@
           <span class="like"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>347</span>
         </div>
       </div>
-    </article>
+    </a>
   </section>
 
   <!-- 浮动发布按钮 -->
-  <button class="fab" aria-label="发布">
+  <a class="fab" href="publish.html" aria-label="发布">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-  </button>
+  </a>
   </div>
 
   <!-- 我的关注面板 -->
@@ -625,17 +626,34 @@
   document.querySelectorAll('.official-feed .post-media').forEach(media => {
     const burst = media.querySelector('.burst');
     const likeBtn = media.closest('.post').querySelector('.like-btn');
-    let lastTap = 0;
+    let lastTap = 0, tapTimer = null;
     media.addEventListener('click', () => {
       const now = Date.now();
       if (now - lastTap < 300) {
+        clearTimeout(tapTimer);
         burst.classList.remove('pop'); void burst.offsetWidth;
         burst.classList.add('pop');
         toggleLike(likeBtn, true);
+      } else {
+        // 单击进详情，双击留给点赞
+        tapTimer = setTimeout(() => { location.href = media.dataset.href; }, 280);
       }
       lastTap = now;
     });
   });
+
+  // 官方帖评论按钮 → 内容详情
+  document.querySelectorAll('.official-feed .post').forEach(post => {
+    const acts = post.querySelectorAll('.post-actions .act');
+    acts[1].addEventListener('click', () => {
+      location.href = post.querySelector('.post-media').dataset.href;
+    });
+  });
+
+  // 从详情页返回时带回原分类
+  if (location.hash === '#share') {
+    document.querySelector('.cats .cat[data-panel="share"]').click();
+  }
 </script>
 
 </body>
