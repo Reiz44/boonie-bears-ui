@@ -109,6 +109,33 @@
     100% { opacity: 0; transform: scale(1.05); }
   }
 
+  /* 图片右下角外链胶囊 */
+  .media-link {
+    position: absolute; right: 10px; bottom: 10px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,.82);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: var(--primary-deep); font-size: 11px; font-weight: 600; letter-spacing: .2px;
+    text-decoration: none; font-family: inherit;
+    box-shadow: 0 4px 12px rgba(27,27,38,.18);
+    transition: transform .18s, background .18s;
+  }
+  .media-link[hidden] { display: none; }
+  .media-link:active { transform: scale(.96); background: rgba(255,255,255,.96); }
+  .media-link svg { width: 11px; height: 11px; }
+
+  /* 轻提示 */
+  .toast {
+    position: fixed; left: 50%; bottom: 110px; transform: translate(-50%, 10px);
+    background: rgba(27,27,38,.88); color: #fff;
+    font-size: 12.5px; font-weight: 600; letter-spacing: .2px;
+    padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    z-index: 999;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
   /* ============ 互动行 ============ */
   .actions { display: flex; align-items: center; gap: 16px; padding: 14px 2px 0; }
   .act {
@@ -234,6 +261,10 @@
       <div class="burst" id="burst">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>
       </div>
+      <a class="media-link" id="mediaLink" href="#" hidden>
+        <span>查看活动链接</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
+      </a>
     </div>
 
     <!-- 互动 -->
@@ -287,8 +318,9 @@
       author: 'BoonieBears_official', avatar: 'assets/avatar/official.jpg', verified: true,
       time: '2026-10-10 12:47 · 狗熊岭',
       img: 'assets/official/10.jpg',
+      link: { label: '查看活动链接' },
       title: '森林音乐会开幕啦！',
-      text: '这个夏天，和熊大熊二一起把歌声唱遍狗熊岭。现场有森林合唱团、蜂蜜糖果屋和超多互动打卡点，快带上好心情来赴约吧。',
+      text: '这个夏天，和熊大熊二一起把歌声唱遍狗熊岭。现场有森林合唱团、蜂蜜糖果屋和超多互动打卡点，点击图片进入活动链接报名吧。',
       tags: ['熊出没', '森林音乐会', '狗熊岭的夏天'],
       likes: 699, total: 178,
       comments: [
@@ -425,6 +457,26 @@
   document.getElementById('postBody').textContent = post.text;
   document.getElementById('postTags').innerHTML = post.tags.map(t => '<span class="tag">#' + t + '</span>').join('');
 
+  /* ---------- 图片外链胶囊 ---------- */
+  const mediaLink = document.getElementById('mediaLink');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1600);
+  }
+  if (post.link) {
+    mediaLink.hidden = false;
+    mediaLink.querySelector('span').textContent = post.link.label;
+    mediaLink.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      toast('活动链接 · 示例跳转');
+    });
+  }
+
   /* ---------- 互动 ---------- */
   const likeBtn = document.getElementById('likeBtn');
   const likeNum = document.getElementById('likeNum');
@@ -526,6 +578,8 @@
     }
   });
 </script>
+
+<div class="toast" id="toast"></div>
 
 </body>
 </html>
