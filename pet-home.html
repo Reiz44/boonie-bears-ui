@@ -271,6 +271,28 @@
     box-shadow: none; cursor: default;
   }
 
+  /* ============ 好友列表 ============ */
+  .fr { display: flex; align-items: center; gap: 11px; padding: 12px 0; }
+  .fr + .fr { border-top: 1px solid var(--line); }
+  .fr > img {
+    width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+    flex-shrink: 0; background: var(--primary-soft);
+  }
+  .fr .frb { flex: 1; min-width: 0; }
+  .fr .frn { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .fr .lv-tag {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .3px;
+    color: var(--primary-deep); background: var(--primary-soft);
+    padding: 2px 6px; border-radius: 6px; flex-shrink: 0;
+  }
+  .fr .fri { font-size: 11px; color: var(--sub); margin-top: 4px; letter-spacing: .2px; }
+  .fr .frf {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 11px; color: var(--sub); margin-top: 4px; letter-spacing: .2px;
+  }
+  .fr .frf svg { width: 11px; height: 11px; color: #E2729B; flex-shrink: 0; }
+  .fr .frf b { color: var(--primary); font-weight: 700; }
+
   @media (max-width: 440px) {
     body { padding: 0; }
     .phone { width: 100%; height: 100vh; max-height: none; border: 0; border-radius: 0; }
@@ -332,7 +354,7 @@
   </div>
 
   <div class="rail right">
-    <button class="tool" aria-label="好友">
+    <button class="tool" id="friendBtn" aria-label="好友">
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
       <span class="lbl">好友</span>
     </button>
@@ -432,22 +454,74 @@
     </div>
   </div>
 
+  <!-- 好友列表弹窗 -->
+  <div class="sheet-mask" id="friendMask"></div>
+  <div class="sheet" id="friendSheet" role="dialog" aria-modal="true" aria-label="好友">
+    <div class="grab"></div>
+    <div class="sheet-title">好友</div>
+    <div class="sheet-sub">去好友的星球串个门吧</div>
+    <div class="tasks">
+      <div class="fr">
+        <img src="assets/avatar/5.png" alt="蜂蜜罐罐">
+        <div class="frb">
+          <div class="frn">蜂蜜罐罐 <span class="lv-tag">Lv.6</span></div>
+          <div class="fri">FansID: 10240088</div>
+          <div class="frf"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>友谊度 <b>120</b></div>
+        </div>
+        <button class="tk-btn" data-done="已拜访">去拜访</button>
+      </div>
+      <div class="fr">
+        <img src="assets/avatar/7.png" alt="桃桃">
+        <div class="frb">
+          <div class="frn">桃桃 <span class="lv-tag">Lv.5</span></div>
+          <div class="fri">FansID: 10241995</div>
+          <div class="frf"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>友谊度 <b>86</b></div>
+        </div>
+        <button class="tk-btn" data-done="已拜访">去拜访</button>
+      </div>
+      <div class="fr">
+        <img src="assets/avatar/member.jpg" alt="狗熊岭常驻居民">
+        <div class="frb">
+          <div class="frn">狗熊岭常驻居民 <span class="lv-tag">Lv.8</span></div>
+          <div class="fri">FansID: 10023317</div>
+          <div class="frf"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>友谊度 <b>245</b></div>
+        </div>
+        <button class="tk-btn" data-done="已拜访">去拜访</button>
+      </div>
+      <div class="fr">
+        <img src="assets/avatar/zhaolin.jpg" alt="熊粉阿狸">
+        <div class="frb">
+          <div class="frn">熊粉阿狸 <span class="lv-tag">Lv.4</span></div>
+          <div class="fri">FansID: 10253306</div>
+          <div class="frf"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.05-1.1a5.5 5.5 0 1 0-7.75 7.8l1.05 1.05L12 21.2l7.75-7.75 1.05-1.05a5.5 5.5 0 0 0 0-7.8z"/></svg>友谊度 <b>32</b></div>
+        </div>
+        <button class="tk-btn" data-done="已拜访">去拜访</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
   const mask = document.getElementById('taskMask');
   const sheet = document.getElementById('taskSheet');
-  const openTask = () => { mask.classList.add('on'); sheet.classList.add('on'); };
-  const closeTask = () => { mask.classList.remove('on'); sheet.classList.remove('on'); };
+  const friendMask = document.getElementById('friendMask');
+  const friendSheet = document.getElementById('friendSheet');
+  const openSheet = (m, s) => { m.classList.add('on'); s.classList.add('on'); };
+  const closeSheet = (m, s) => { m.classList.remove('on'); s.classList.remove('on'); };
 
-  document.getElementById('taskBtn').addEventListener('click', openTask);
-  mask.addEventListener('click', closeTask);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTask(); });
+  document.getElementById('taskBtn').addEventListener('click', () => openSheet(mask, sheet));
+  document.getElementById('friendBtn').addEventListener('click', () => openSheet(friendMask, friendSheet));
+  mask.addEventListener('click', () => closeSheet(mask, sheet));
+  friendMask.addEventListener('click', () => closeSheet(friendMask, friendSheet));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeSheet(mask, sheet); closeSheet(friendMask, friendSheet); }
+  });
 
   // 点击小熊：气泡文案轮换 + 弹一下
   const bubbles = [
     '完成任务可获得积分和成长值，提升会员等级哦！',
-    '今天也来摸摸我吧，我又长胖了一点点。',
+    '还差100积分，就能提升会员等级啦！',
     '听说会员商城上新品了，积分能换不少好东西！'
   ];
   const bubbleEl = document.getElementById('bubble');
@@ -471,7 +545,7 @@
     btn.addEventListener('click', () => {
       if (btn.classList.contains('done')) return;
       btn.classList.add('done');
-      btn.textContent = '已完成';
+      btn.textContent = btn.dataset.done || '已完成';
     });
   });
 </script>
