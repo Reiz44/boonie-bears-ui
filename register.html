@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boonie Bears · 注册</title>
+<style>
+  /* ============ 全局（与其他页同源） ============ */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #F7F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1B26;
+    --sub: #8A8B9A;
+    --line: rgba(27,27,38,.07);
+    --primary: #6A63C4;
+    --primary-deep: #4C4699;
+    --primary-soft: #E5E3F7;
+    --blue: #4C86C6;
+    --blue-soft: #DCE8F6;
+    --gold: #E3C77E;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(27,27,38,.06);
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(1200px 800px at 20% 0%, #EFEFFB 0%, transparent 60%),
+      radial-gradient(1000px 700px at 90% 100%, #E6EDF9 0%, transparent 55%),
+      #F2F1F7;
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 16px; color: var(--ink);
+  }
+
+  /* ============ 手机外框 ============ */
+  .phone {
+    width: 390px; height: 844px; max-height: calc(100vh - 80px);
+    background: var(--bg);
+    border-radius: 48px;
+    border: 10px solid #FDFDFE;
+    box-shadow: 0 24px 48px rgba(27,27,38,.16), 0 0 0 1px rgba(27,27,38,.08);
+    overflow-y: auto; overflow-x: hidden;
+    position: relative;
+    scrollbar-width: none;
+  }
+  .phone::-webkit-scrollbar { display: none; }
+
+  /* ============ 状态栏 + 顶栏 ============ */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247,247,252,.86);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .statusbar {
+    height: 34px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 26px 4px; font-size: 13px; font-weight: 600;
+  }
+  .statusbar .icons { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+  .appbar {
+    position: relative;
+    height: 52px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+  }
+  .appbar .title {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font-size: 17px; font-weight: 700; letter-spacing: .3px;
+  }
+  .icon-btn {
+    position: relative; display: grid; place-items: center;
+    background: transparent; border: 0; cursor: pointer; color: var(--ink);
+    text-decoration: none;
+  }
+
+  .page {
+    flex: 1 0 auto; display: flex; flex-direction: column;
+    padding: 14px 18px 20px;
+  }
+
+  /* ============ 欢迎区 ============ */
+  .hero { display: flex; align-items: center; gap: 14px; padding: 4px 4px 0; }
+  .mascot {
+    width: 74px; height: 74px; flex-shrink: 0; border-radius: 26px;
+    background: linear-gradient(150deg, #EDEBFA 0%, #DCE8F6 100%);
+    border: 1px solid rgba(106,99,196,.12);
+    box-shadow: 0 8px 20px rgba(76,70,153,.1);
+    display: grid; place-items: center; overflow: hidden;
+  }
+  .mascot img { width: 78px; height: auto; display: block; transform: translateY(7px); }
+  .hero .hi { font-size: 22px; font-weight: 800; letter-spacing: .8px; line-height: 1.25; }
+  .hero .hi em { font-style: normal; color: var(--primary-deep); }
+  .hero .sub { font-size: 12px; color: var(--sub); margin-top: 5px; letter-spacing: .2px; }
+
+  /* ============ 注册表单卡片 ============ */
+  .form-card {
+    margin-top: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 4px 15px 16px;
+    box-shadow: 0 8px 24px rgba(27,27,38,.05);
+  }
+  .field { padding: 12px 0 0; }
+  .field + .field { margin-top: 2px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 700; color: var(--sub);
+    letter-spacing: .6px; margin-bottom: 6px;
+  }
+  .control {
+    display: flex; align-items: center; gap: 9px;
+    background: #F5F5FA;
+    border: 1.4px solid transparent;
+    border-radius: 14px;
+    padding: 0 12px;
+    height: 46px;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .control:focus-within {
+    background: #FBFAFF;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(106,99,196,.12);
+  }
+  .control .lead { color: var(--sub); display: grid; place-items: center; flex-shrink: 0; }
+  .control .lead svg { width: 17px; height: 17px; }
+  .control .prefix {
+    flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--ink);
+    padding-right: 9px; border-right: 1px solid var(--line); line-height: 1;
+  }
+  .control input {
+    flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent;
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink);
+    letter-spacing: .2px;
+  }
+  .control input::placeholder { color: #A5A6B5; font-weight: 400; }
+  .control input[type="tel"] { letter-spacing: .6px; }
+
+  /* 获取验证码 */
+  .code-btn {
+    flex-shrink: 0; border: 0; cursor: pointer; font-family: inherit;
+    background: var(--primary-soft); color: var(--primary-deep);
+    font-size: 11.5px; font-weight: 700; letter-spacing: .2px;
+    padding: 8px 11px; border-radius: 10px; white-space: nowrap;
+    transition: .2s;
+  }
+  .code-btn:active { transform: scale(.96); }
+  .code-btn:disabled { background: #EEEEF4; color: #A5A6B5; cursor: not-allowed; transform: none; }
+
+  /* 协议 */
+  .agree { display: flex; align-items: center; gap: 9px; margin-top: 40px; padding: 0 2px; }
+  .agree input { position: absolute; opacity: 0; pointer-events: none; }
+  .agree .box {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 1.6px solid #C9C9D6; border-radius: 6px;
+    display: grid; place-items: center; cursor: pointer;
+    transition: .18s; background: #fff;
+  }
+  .agree .box svg { width: 11px; height: 11px; color: #fff; opacity: 0; transform: scale(.5); transition: .18s; }
+  .agree input:checked + .box { background: var(--primary); border-color: var(--primary); }
+  .agree input:checked + .box svg { opacity: 1; transform: scale(1); }
+  .agree input:focus-visible + .box { box-shadow: 0 0 0 3px rgba(106,99,196,.18); }
+  .agree p { font-size: 10px; line-height: 1.65; color: var(--sub); letter-spacing: .1px; }
+  .agree a { color: var(--primary-deep); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .agree a:active { opacity: .6; }
+
+  /* 提交 */
+  .submit {
+    width: 100%; margin: 16px 0 12px; height: 42px;
+    border: 0; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: 1px;
+    color: #fff;
+    background: linear-gradient(135deg, #7C75CE 0%, #4C4699 100%);
+    box-shadow: 0 10px 22px rgba(76,70,153,.24);
+    transition: transform .15s, opacity .2s, box-shadow .2s;
+  }
+  .submit:active { transform: scale(.975); box-shadow: 0 6px 14px rgba(76,70,153,.2); }
+  .submit:disabled { opacity: .5; box-shadow: none; cursor: not-allowed; transform: none; }
+
+  /* ============ 其他登录方式 ============ */
+  .other { margin-top: auto; padding-top: 18px; }
+  .other-link {
+    display: flex; align-items: center; justify-content: center; gap: 1px;
+    width: 100%; border: 0; background: transparent; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    color: var(--primary-deep); letter-spacing: .3px;
+    padding: 4px 0; transition: opacity .18s;
+  }
+  .other-link .arrow {
+    font-size: 16px; line-height: 1; font-weight: 700;
+    margin-top: -1px; transition: transform .18s;
+  }
+  .other-link:active { opacity: .55; }
+  .other-link:active .arrow { transform: translateX(2px); }
+
+  /* ============ 轻提示 ============ */
+  .toast {
+    position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.92);
+    max-width: calc(100vw - 64px);
+    background: rgba(27,27,38,.88); color: #fff;
+    font-size: 12.5px; font-weight: 600; letter-spacing: .2px;
+    padding: 10px 18px; border-radius: 22px;
+    box-shadow: 0 10px 26px rgba(27,27,38,.22);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s;
+    z-index: 200; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  @media (max-width: 440px) {
+    body { padding: 0; }
+    .phone { width: 100%; height: 100vh; max-height: none; border: 0; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone" id="screen">
+
+  <!-- 状态栏 + 顶栏 -->
+  <div class="topbar">
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="4.5" width="3" height="6.5" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.8" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="5" rx="1" fill="currentColor" opacity=".4"/></svg>
+      </span>
+    </div>
+    <div class="appbar">
+      <a class="icon-btn" href="index.html" aria-label="返回">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <span class="title">注册</span>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- 欢迎区 -->
+    <section class="hero">
+      <div class="mascot"><img src="assets/pet/2.png" alt="熊大"></div>
+      <div>
+        <div class="hi">欢迎来到<em>熊粉星球</em></div>
+        <div class="sub">和 128 万熊粉一起，探索熊出没宇宙</div>
+      </div>
+    </section>
+
+    <!-- 注册表单 -->
+    <form class="form-card" id="regForm" novalidate>
+
+      <div class="field">
+        <label for="nickname">昵称</label>
+        <div class="control">
+          <span class="lead">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <input id="nickname" name="nickname" type="text" maxlength="12" placeholder="给自己起个名字（最多 7 字）" autocomplete="nickname">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="phone">手机号</label>
+        <div class="control">
+          <span class="prefix">+86</span>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" autocomplete="tel">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="code">验证码</label>
+        <div class="control">
+          <span class="lead">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg>
+          </span>
+          <input id="code" name="code" type="tel" inputmode="numeric" maxlength="6" placeholder="6 位数字验证码" autocomplete="one-time-code">
+          <button class="code-btn" type="button" id="sendCode">获取验证码</button>
+        </div>
+      </div>
+
+      <label class="agree">
+        <input type="checkbox" id="agree">
+        <span class="box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 5 5L20 7"/></svg>
+        </span>
+        <p>我已阅读并同意 <a href="javascript:void(0)">《熊粉社区用户协议》</a> 与 <a href="javascript:void(0)">《隐私政策》</a></p>
+      </label>
+
+      <button class="submit" type="submit" id="submitBtn">完成注册</button>
+    </form>
+
+    <!-- 其他登录方式 -->
+    <section class="other">
+      <button class="other-link" type="button" id="otherWay">
+        使用其他方式登录
+        <span class="arrow">›</span>
+      </button>
+    </section>
+
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const toast = $('toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    // 让提示始终落在手机外框中线偏上（42% 高度处）
+    const rect = $('screen').getBoundingClientRect();
+    const topRatio = 0.42;
+    toast.style.left = (rect.left + rect.width / 2) + 'px';
+    toast.style.top = (rect.top + rect.height * topRatio) + 'px';
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 900);
+  }
+
+  // 只允许输入数字
+  ['phone', 'code'].forEach(id => {
+    $(id).addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+    });
+  });
+
+  // 获取验证码：手机号校验 + 60 秒倒计时
+  const sendCode = $('sendCode');
+  let countdownTimer = null;
+
+  sendCode.addEventListener('click', () => {
+    const phone = $('phone').value.trim();
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      showToast('请输入正确的 11 位手机号');
+      $('phone').focus();
+      return;
+    }
+    let left = 60;
+    sendCode.disabled = true;
+    sendCode.textContent = `${left}s 后重发`;
+    showToast('验证码已发送，注意查收短信');
+    countdownTimer = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(countdownTimer);
+        sendCode.disabled = false;
+        sendCode.textContent = '重新获取';
+      } else {
+        sendCode.textContent = `${left}s 后重发`;
+      }
+    }, 1000);
+  });
+
+  // 提交注册（原型阶段：不校验表单，点击即可完成注册进入引导页）
+  $('regForm').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const btn = $('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '注册中…';
+    setTimeout(() => {
+      showToast('注册成功，正在进入熊出没宇宙');
+      setTimeout(() => { location.href = 'onboarding.html'; }, 1200);
+    }, 700);
+  });
+
+  // 其他登录方式（仅演示效果）
+  $('otherWay').addEventListener('click', () => {
+    showToast('正在打开其他登录方式…');
+  });
+</script>
+
+</body>
+</html>

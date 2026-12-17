@@ -128,9 +128,14 @@
     background: rgba(255,255,255,.09);
     pointer-events: none;
   }
+  .member-ava-link {
+    flex-shrink: 0; display: block; border-radius: 50%;
+    transition: transform .18s;
+  }
+  .member-ava-link:active { transform: scale(.94); }
   .member-ava {
     width: 54px; height: 54px; border-radius: 50%; object-fit: cover;
-    border: 2.5px solid rgba(255,255,255,.9); flex-shrink: 0;
+    border: 2.5px solid rgba(255,255,255,.9); flex-shrink: 0; display: block;
   }
   .member-info { flex: 1; min-width: 0; }
   .member-info .name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
@@ -197,15 +202,23 @@
   }
   .ic-name { font-size: 16px; font-weight: 700; letter-spacing: .5px; }
   .ic-birth { font-size: 11px; color: rgba(255,255,255,.74); margin-top: 8px; letter-spacing: .5px; }
-  .ic-fields { margin-top: 20px; }
+  .ic-fields { margin-top: 16px; }
   .ic-field {
-    padding: 12px 0; border-top: 1px solid rgba(255,255,255,.16);
+    padding: 11px 0; border-top: 1px solid rgba(255,255,255,.16);
     font-size: 13.5px; letter-spacing: .3px;
   }
   .ic-field:last-child { border-bottom: 1px solid rgba(255,255,255,.16); }
-  .ic-lab { color: rgba(255,255,255,.62); font-size: 10px; letter-spacing: 1px; margin-bottom: 4.5px; }
+  .ic-lab { color: rgba(255,255,255,.62); font-size: 10px; letter-spacing: 1px; margin-bottom: 8px; }
   .ic-val { font-weight: 600; }
   .ic-field b { font-size: 16.5px; font-weight: 800; margin: 0 1.5px; }
+  .ic-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+  .ic-tags span {
+    font-size: 11px; font-weight: 600; letter-spacing: .3px; line-height: 1;
+    padding: 5px 9px; border-radius: 999px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.22);
+    color: rgba(255,255,255,.92);
+  }
   .ic-foot {
     margin-top: 17px; padding-top: 12px;
     text-align: center; font-size: 10.5px; letter-spacing: 2.5px;
@@ -517,7 +530,9 @@
         <span>你已登陆熊粉星球 <b>79</b> 天</span>
       </div>
       <div class="member-card">
-        <img class="member-ava" src="assets/avatar/6.png" alt="头像">
+        <a class="member-ava-link" href="register.html" aria-label="进入注册页">
+          <img class="member-ava" src="assets/avatar/6.png" alt="头像">
+        </a>
         <div class="member-info">
           <div class="name">最爱熊出没 <span class="vip-badge">VIP7</span></div>
           <div class="pts">会员积分 <b>19,990</b></div>
@@ -787,6 +802,14 @@
           <div class="ic-field">
             <div class="ic-lab">星球称号</div>
             <div class="ic-val">Level 7 · 星球守护者</div>
+          </div>
+          <div class="ic-field">
+            <div class="ic-lab">兴趣标签</div>
+            <div class="ic-tags">
+              <span>熊出没</span>
+              <span>探险日记</span>
+              <span>熊熊乐园</span>
+            </div>
           </div>
           <div class="ic-field">你已登陆熊粉星球 <b>79</b> 天</div>
           <div class="ic-field">熊粉星球第 <b>1889</b> 位居民</div>
